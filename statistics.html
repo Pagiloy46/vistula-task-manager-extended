@@ -1,0 +1,276 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager - Statistics</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f3fb;
+            color: #202033;
+        }
+
+        header {
+            background: white;
+            padding: 22px 5%;
+            border-bottom: 1px solid #e5e5ed;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            margin: 0;
+        }
+
+        header a {
+            color: #6257d9;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 45px auto;
+            padding: 0 20px;
+        }
+
+        .intro {
+            margin-bottom: 30px;
+        }
+
+        .intro p {
+            color: #77778a;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .card, .section {
+            background: white;
+            border: 1px solid #e5e5ed;
+            border-radius: 14px;
+            padding: 24px;
+        }
+
+        .card span {
+            color: #77778a;
+            font-size: 14px;
+        }
+
+        .card h2 {
+            margin: 12px 0 0;
+            font-size: 30px;
+        }
+
+        .section {
+            margin-bottom: 22px;
+        }
+
+        .section h2 {
+            margin-top: 0;
+        }
+
+        button {
+            background: #6257d9;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #5045c5;
+        }
+
+        .category-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid #eeeeF3;
+        }
+
+        .category-row:last-child {
+            border-bottom: none;
+        }
+
+        #status {
+            margin-top: 15px;
+            color: #77778a;
+            font-size: 14px;
+        }
+
+        .student {
+            color: #6257d9;
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            header {
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h2>Task Manager Statistics</h2>
+    <a href="index.html">← Back to Tasks</a>
+</header>
+
+<main>
+    <div class="intro">
+        <h1>Task Statistics</h1>
+        <p>Overview of your tasks and productivity.</p>
+        <p>Contributor Student ID: <span class="student">73201</span></p>
+    </div>
+
+    <div class="cards">
+        <div class="card">
+            <span>Total Tasks</span>
+            <h2 id="total-tasks">0</h2>
+        </div>
+
+        <div class="card">
+            <span>Completed Tasks</span>
+            <h2 id="completed-tasks">0</h2>
+        </div>
+
+        <div class="card">
+            <span>Incomplete Tasks</span>
+            <h2 id="incomplete-tasks">0</h2>
+        </div>
+
+        <div class="card">
+            <span>Completion Rate</span>
+            <h2 id="completion-rate">0%</h2>
+        </div>
+    </div>
+
+    <section class="section">
+        <h2>Tasks by Category</h2>
+        <div id="category-statistics">
+            Loading statistics...
+        </div>
+    </section>
+
+    <button id="refresh-button">Refresh Statistics</button>
+    <p id="status">Loading data...</p>
+</main>
+
+<script>
+    const totalElement = document.getElementById("total-tasks");
+    const completedElement = document.getElementById("completed-tasks");
+    const incompleteElement = document.getElementById("incomplete-tasks");
+    const rateElement = document.getElementById("completion-rate");
+    const categoryContainer = document.getElementById("category-statistics");
+    const statusElement = document.getElementById("status");
+    const refreshButton = document.getElementById("refresh-button");
+
+    let config;
+
+    async function loadStatistics() {
+        refreshButton.disabled = true;
+        statusElement.textContent = "Loading statistics...";
+
+        try {
+            if (!config) {
+                const configResponse = await fetch("./config.json");
+
+                if (!configResponse.ok) {
+                    throw new Error("Could not load config.json");
+                }
+
+                config = await configResponse.json();
+            }
+
+            const baseUrl = config.supabaseUrl.replace(/\/$/, "");
+            const headers = {
+                "apikey": config.supabaseKey,
+                "Authorization": `Bearer ${config.supabaseKey}`
+            };
+
+            const [tasksResponse, categoriesResponse] = await Promise.all([
+                fetch(`${baseUrl}/rest/v1/tasks?select=id,completed,category_id`, {
+                    headers
+                }),
+                fetch(`${baseUrl}/rest/v1/categories?select=*`, {
+                    headers
+                })
+            ]);
+
+            if (!tasksResponse.ok || !categoriesResponse.ok) {
+                throw new Error("Failed to retrieve data from Supabase");
+            }
+
+            const tasks = await tasksResponse.json();
+            const categories = await categoriesResponse.json();
+
+            const total = tasks.length;
+            const completed = tasks.filter(task => task.completed).length;
+            const incomplete = total - completed;
+            const rate = total === 0
+                ? 0
+                : Math.round((completed / total) * 100);
+
+            totalElement.textContent = total;
+            completedElement.textContent = completed;
+            incompleteElement.textContent = incomplete;
+            rateElement.textContent = `${rate}%`;
+
+            categoryContainer.innerHTML = "";
+
+            categories.forEach(category => {
+                const count = tasks.filter(
+                    task => Number(task.category_id) === Number(category.id)
+                ).length;
+
+                const row = document.createElement("div");
+                row.className = "category-row";
+
+                const name = document.createElement("span");
+                name.textContent = category.name;
+
+                const amount = document.createElement("strong");
+                amount.textContent = count;
+
+                row.appendChild(name);
+                row.appendChild(amount);
+                categoryContainer.appendChild(row);
+            });
+
+            if (categories.length === 0) {
+                categoryContainer.textContent = "No categories found.";
+            }
+
+            statusElement.textContent = "Statistics updated successfully!";
+        } catch (error) {
+            console.error(error);
+            statusElement.textContent = `Error: ${error.message}`;
+        } finally {
+            refreshButton.disabled = false;
+        }
+    }
+
+    refreshButton.addEventListener("click", loadStatistics);
+
+    loadStatistics();
+</script>
+
+</body>
+</html>
