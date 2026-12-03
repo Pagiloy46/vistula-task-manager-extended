@@ -85,6 +85,10 @@ Examples:
 
 ## Team Contribution
 
-The team contribution page and statistics page are part of the project requirements.
+The project includes a statistics page developed and integrated through a GitHub Pull Request.
 
-Links to the merged pull requests will be added after the contribution work is completed.
+### Pull Requests
+
+- [PR #1 - Add task statistics page](https://github.com/Pagiloy46/vistula-task-manager-extended/pull/1)
+
+**Contributor Student ID:** 73201
