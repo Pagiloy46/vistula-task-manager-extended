@@ -25,10 +25,13 @@ body {
     min-height: 100vh;
 }
 
-button,
-input,
-textarea {
+button, input, textarea, select {
     font: inherit;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 .app-container {
@@ -156,9 +159,12 @@ textarea {
     margin-bottom: 7px;
 }
 
-.section-heading p {
+.section-heading p,
+.category-heading p,
+.task-list-header p {
     color: var(--muted);
     font-size: 13px;
+    margin-top: 6px;
 }
 
 .task-form {
@@ -172,7 +178,8 @@ textarea {
     margin-bottom: 18px;
 }
 
-.form-group label {
+.form-group label,
+.filter-group label {
     display: block;
     font-size: 13px;
     font-weight: 600;
@@ -180,7 +187,9 @@ textarea {
 }
 
 .form-group input,
-.form-group textarea {
+.form-group textarea,
+.form-group select,
+.filter-group select {
     width: 100%;
     padding: 13px 15px;
     border: 1px solid var(--border);
@@ -192,7 +201,9 @@ textarea {
 }
 
 .form-group input:focus,
-.form-group textarea:focus {
+.form-group textarea:focus,
+.form-group select:focus,
+.filter-group select:focus {
     border-color: var(--primary);
 }
 
@@ -201,27 +212,112 @@ textarea {
     min-height: 85px;
 }
 
-.primary-button {
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.primary-button,
+.secondary-button {
     padding: 12px 23px;
-    background: var(--primary);
-    color: white;
-    border: none;
     border-radius: 9px;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.2s;
+    transition: 0.2s;
+}
+
+.primary-button {
+    background: var(--primary);
+    color: white;
+    border: none;
 }
 
 .primary-button:hover {
     background: var(--primary-hover);
 }
 
+.secondary-button {
+    background: white;
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.secondary-button:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.category-section {
+    margin-top: 25px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: white;
+}
+
+.category-heading {
+    margin-bottom: 16px;
+}
+
+.category-heading h3 {
+    font-size: 16px;
+}
+
+.category-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.category-form .form-group {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+.category-form .secondary-button {
+    white-space: nowrap;
+}
+
+.status-message {
+    margin-top: 15px;
+    font-size: 13px;
+    min-height: 18px;
+    color: var(--muted);
+}
+
+.status-message.error {
+    color: var(--danger);
+}
+
+.status-message.success {
+    color: var(--success);
+}
+
 .task-list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
     margin: 30px 0 17px;
 }
 
 .task-list-header h3 {
     font-size: 17px;
+}
+
+.filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    padding: 16px;
+    margin-bottom: 18px;
+    background: #f8f8fc;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+}
+
+.filter-group select {
+    padding: 10px 12px;
 }
 
 .task-list {
@@ -269,15 +365,28 @@ textarea {
     white-space: pre-wrap;
 }
 
-.task-status {
-    display: inline-block;
-    margin-top: 9px;
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--success);
+.task-metadata {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
 }
 
-.task-item.completed .task-status {
+.category-badge {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #efedff;
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.task-status {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
     color: var(--success);
 }
 
@@ -305,21 +414,6 @@ textarea {
 .task-actions .delete-task:hover {
     border-color: var(--danger);
     color: var(--danger);
-}
-
-.status-message {
-    margin-top: 15px;
-    font-size: 13px;
-    min-height: 18px;
-    color: var(--muted);
-}
-
-.status-message.error {
-    color: var(--danger);
-}
-
-.status-message.success {
-    color: var(--success);
 }
 
 .empty-message {
@@ -382,6 +476,15 @@ textarea {
 
     .task-actions {
         width: 100%;
+    }
+
+    .category-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filters {
+        grid-template-columns: 1fr;
     }
 
     .footer {

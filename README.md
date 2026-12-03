@@ -1,48 +1,90 @@
+# Task Manager Extended
 
-# Task Manager
+**Student ID:** 73201
 
-A simple web-based task management application developed for the Team Project - IT course at Vistula University.
-
-## Student Information
-
-- Student ID: 73201
-- GitHub: Pagiloy46
+**Application:** Task Manager Extended  
+**Version:** 2.0.0
 
 ## Live Application
 
-https://Pagiloy46.github.io/vistula-task-manager/
+https://Pagiloy46.github.io/vistula-task-manager-extended/
 
-## Repository
+## Project Description
 
-https://github.com/Pagiloy46/vistula-task-manager
+Task Manager Extended is a web application that allows users to create, manage, categorize, filter, and track their daily tasks.
+
+The application uses HTML, CSS, JavaScript, and Supabase as its backend database.
+
+## Features
+
+- Create new tasks
+- Edit existing tasks
+- Delete tasks
+- Mark tasks as completed or incomplete
+- Create and manage categories
+- Assign categories to tasks
+- Filter tasks by category
+- Filter tasks by completion status
+- Display task statistics
+
+## Database Schema
+
+The application uses two relational tables:
+
+### categories
+
+| Column | Type | Description |
+|---|---|---|
+| id | BIGINT | Primary key |
+| name | TEXT | Category name |
+
+### tasks
+
+| Column | Type | Description |
+|---|---|---|
+| id | BIGINT | Primary key |
+| title | TEXT | Task title |
+| description | TEXT | Optional description |
+| completed | BOOLEAN | Completion status |
+| category_id | BIGINT | Foreign key referencing categories.id |
+| created_at | TIMESTAMPTZ | Creation timestamp |
+
+**Relationship:** One category can contain multiple tasks (one-to-many relationship).
+
+## Supabase REST API
+
+The application communicates with Supabase using its REST API.
+
+Examples:
+
+- `GET /categories?select=*`
+- `POST /categories`
+- `GET /tasks?select=*,categories(name)`
+- `POST /tasks`
+- `PATCH /tasks?id=eq.{id}`
+- `DELETE /tasks?id=eq.{id}`
 
 ## Technologies
 
 - HTML5
 - CSS3
 - JavaScript
-- Supabase PostgreSQL
-- Supabase REST API
+- Supabase
 - Git and GitHub
 - GitHub Pages
 
-## Features
+## Project Files
 
-- Display all tasks
-- Create new tasks
-- Edit existing tasks
-- Mark tasks as completed or incomplete
-- Delete tasks
-- Persistent database storage
-- Responsive user interface
-- Error handling
+- `index.html` – Main application interface
+- `style.css` – Application styling
+- `app.js` – Application logic and Supabase integration
+- `config.json` – Supabase connection configuration
+- `info.json` – Student and application information
+- `database.sql` – Database schema, policies, and initial categories
+- `statistics.html` – Project statistics page
 
-## Database
+## Team Contribution
 
-The application uses a Supabase PostgreSQL database with a table named `tasks`.
+The team contribution page and statistics page are part of the project requirements.
 
-## Team Collaboration
-
-Incoming Pull Request: To be added.
-
-Outgoing Pull Request: To be added.
+Links to the merged pull requests will be added after the contribution work is completed.
