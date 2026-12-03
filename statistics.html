@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Task Manager - Statistics</title>
+
     <style>
         * {
             box-sizing: border-box;
@@ -126,6 +127,7 @@
         }
     </style>
 </head>
+
 <body>
 
 <header>
@@ -138,6 +140,7 @@
         <h1>Task Statistics</h1>
         <p>Overview of your tasks and productivity.</p>
         <p>Contributor Student ID: <span class="student">73201</span></p>
+        <p>Application Version: 2.0.0</p>
     </div>
 
     <div class="cards">
@@ -200,18 +203,21 @@
             }
 
             const baseUrl = config.supabaseUrl.replace(/\/$/, "");
+
             const headers = {
                 "apikey": config.supabaseKey,
                 "Authorization": `Bearer ${config.supabaseKey}`
             };
 
             const [tasksResponse, categoriesResponse] = await Promise.all([
-                fetch(`${baseUrl}/rest/v1/tasks?select=id,completed,category_id`, {
-                    headers
-                }),
-                fetch(`${baseUrl}/rest/v1/categories?select=*`, {
-                    headers
-                })
+                fetch(
+                    `${baseUrl}/rest/v1/tasks?select=id,completed,category_id`,
+                    { headers }
+                ),
+                fetch(
+                    `${baseUrl}/rest/v1/categories?select=*`,
+                    { headers }
+                )
             ]);
 
             if (!tasksResponse.ok || !categoriesResponse.ok) {
@@ -222,8 +228,13 @@
             const categories = await categoriesResponse.json();
 
             const total = tasks.length;
-            const completed = tasks.filter(task => task.completed).length;
+
+            const completed = tasks.filter(
+                task => task.completed
+            ).length;
+
             const incomplete = total - completed;
+
             const rate = total === 0
                 ? 0
                 : Math.round((completed / total) * 100);
@@ -237,7 +248,8 @@
 
             categories.forEach(category => {
                 const count = tasks.filter(
-                    task => Number(task.category_id) === Number(category.id)
+                    task =>
+                        Number(task.category_id) === Number(category.id)
                 ).length;
 
                 const row = document.createElement("div");
@@ -251,6 +263,7 @@
 
                 row.appendChild(name);
                 row.appendChild(amount);
+
                 categoryContainer.appendChild(row);
             });
 
@@ -258,10 +271,15 @@
                 categoryContainer.textContent = "No categories found.";
             }
 
-            statusElement.textContent = "Statistics updated successfully!";
+            statusElement.textContent =
+                "Statistics updated successfully!";
+
         } catch (error) {
             console.error(error);
-            statusElement.textContent = `Error: ${error.message}`;
+
+            statusElement.textContent =
+                `Error: ${error.message}`;
+
         } finally {
             refreshButton.disabled = false;
         }
